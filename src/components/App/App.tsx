@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createNote, deleteNote, fetchNotes } from "../../services/noteService";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { fetchNotes } from "../../services/noteService";
 import SearchBox from "../SearchBox/SearchBox";
 import css from "./App.module.css";
 import NoteList from "../NoteList/NoteList";
@@ -16,23 +16,7 @@ export default function App() {
 
   const [page, setPage] = useState(1);
 
-  const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const deleteMutation = useMutation({
-    mutationFn: deleteNote,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] });
-    },
-  });
-
-  const createMutation = useMutation({
-    mutationFn: createNote,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] });
-      setIsModalOpen(false);
-    },
-  });
 
   const handleSearch = useDebouncedCallback((value: string) => {
     setSearch(value);
@@ -47,6 +31,7 @@ export default function App() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["notes", page, search],
     queryFn: () => fetchNotes(page, search),
+    placeholderData: keepPreviousData,
   });
 
   return (
@@ -57,10 +42,7 @@ export default function App() {
       </button>
       {isModalOpen && (
         <Modal onClose={() => setIsModalOpen(false)}>
-          <NoteForm
-            onSubmit={(values) => createMutation.mutate(values)}
-            onCancel={() => setIsModalOpen(false)}
-          />
+          <NoteForm onCancel={() => setIsModalOpen(false)} />
         </Modal>
       )}
 
@@ -68,7 +50,7 @@ export default function App() {
 
       {isError && <p>Something went wrong.</p>}
 
-      {data && <NoteList notes={data.notes} onDelete={deleteMutation.mutate} />}
+      {data && <NoteList notes={data.notes} />}
       {data && data.totalPages > 1 && (
         <Pagination
           pageCount={data.totalPages}

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 import css from "./Modal.module.css";
+import { createPortal } from "react-dom";
 
 interface ModalProps {
   children: ReactNode;
@@ -14,10 +15,12 @@ export default function Modal({ children, onClose }: ModalProps) {
         onClose();
       }
     };
+    document.body.style.overflow = "hidden"; // Disable scrolling when modal is open
 
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      document.body.style.overflow = "";
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose]);
@@ -28,9 +31,10 @@ export default function Modal({ children, onClose }: ModalProps) {
     }
   };
 
-  return (
+  return createPortal(
     <div className={css.backdrop} onClick={handleBackdropClick}>
       <div className={css.modal}>{children}</div>
-    </div>
+    </div>,
+    document.body,
   );
 }
