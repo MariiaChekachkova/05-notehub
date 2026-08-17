@@ -73,6 +73,7 @@ export default function NoteForm({ onCancel }: NoteFormProps) {
             <option value="Meeting">Meeting</option>
             <option value="Shopping">Shopping</option>
           </Field>
+          <ErrorMessage name="tag" component="span" className={css.error} />
         </label>
 
         <div className={css.actions}>
